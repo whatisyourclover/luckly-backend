@@ -4,6 +4,7 @@ import com.clover.backend.domain.fortune.entity.Fortune;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface FortuneRepository extends JpaRepository<Fortune, Long> {
 
@@ -12,4 +13,10 @@ public interface FortuneRepository extends JpaRepository<Fortune, Long> {
 
     //특정 날짜의 운세 목록 조회
     List<Fortune> findByFortuneDate(LocalDate fortuneDate);
+
+    Optional<Fortune> findByCategoryAndTargetNameAndFortuneDate(
+            String category,
+            String targetName,
+            LocalDate fortuneDate
+    );
 }

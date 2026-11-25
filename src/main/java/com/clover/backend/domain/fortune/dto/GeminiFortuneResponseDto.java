@@ -2,6 +2,7 @@ package com.clover.backend.domain.fortune.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
 import java.util.List;
 
 @Getter
@@ -13,6 +14,7 @@ public class GeminiFortuneResponseDto {
     @Getter
     @NoArgsConstructor
     public static class FortuneItem {
+
         private String category;
         private String targetName;
         private String loveFortune;
@@ -25,6 +27,7 @@ public class GeminiFortuneResponseDto {
     @Getter
     @NoArgsConstructor
     public static class LuckyTip {
+
         private String item;
         private List<Integer> numbers;
         private String place;
