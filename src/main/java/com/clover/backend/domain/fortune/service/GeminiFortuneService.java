@@ -52,52 +52,79 @@ private RestTemplate createRestTemplate() {
         String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
 
         String prompt = """
-            오늘(%s)의 운세를 생성해줘.
+        오늘(%s)의 운세를 생성해줘.
 
-            다음 24개 항목 전체에 대해 운세를 작성해줘.
+        [띠 운세: CHINESE]
 
-            1. 12별자리 (category: "STAR"):
-            양자리, 황소자리, 쌍둥이자리, 게자리,
-            사자자리, 처녀자리, 천칭자리, 전갈자리,
-            사수자리, 염소자리, 물병자리, 물고기자리
+        대상:
+        쥐띠, 소띠, 호랑이띠, 토끼띠,
+        용띠, 뱀띠, 말띠, 양띠,
+        원숭이띠, 닭띠, 개띠, 돼지띠
 
-            2. 12지신 띠 (category: "CHINESE"):
-            쥐띠, 소띠, 호랑이띠, 토끼띠,
-            용띠, 뱀띠, 말띠, 양띠,
-            원숭이띠, 닭띠, 개띠, 돼지띠
+        생성 항목:
+        - loveFortune: 연애운 (2문장)
+        - moneyFortune: 금전운 (2문장)
+        - studyFortune: 학업운 (2문장)
+        - luckyTip: 행운의 아이템, 숫자 2개, 장소
+        - dailyMessage: 오늘의 한마디 (1문장)
 
-            각 운세는 다음 5가지 항목으로 구성해줘.
+        ranking과 overallFortune은 null로 설정해줘.
 
-            - loveFortune: 연애운 (2문장)
-            - moneyFortune: 금전운 (2문장)
-            - studyFortune: 학업운 (2문장)
-            - luckyTip: 행운의 아이템, 숫자 2개, 장소
-            - dailyMessage: 오늘의 한마디 (1문장)
+        [별자리 운세: STAR]
 
-            모든 운세는 자연스러운 한국어 존댓말로 작성하고,
-            각 별자리와 띠마다 서로 다른 내용으로 작성해줘.
+        대상:
+        양자리, 황소자리, 쌍둥이자리, 게자리,
+        사자자리, 처녀자리, 천칭자리, 전갈자리,
+        사수자리, 염소자리, 물병자리, 물고기자리
 
-            반드시 24개 항목을 빠짐없이 생성하고,
-            아래 JSON 형식으로만 응답해줘.
+        생성 항목:
+        - ranking: 1~12위 운세 순위
+        - overallFortune: 종합 운세 (2~3문장)
 
-            {
+        순위는 1위부터 12위까지 중복 없이 배정해줘.
+        나머지 상세 운세 필드는 null로 설정해줘.
+
+        [공통 조건]
+
+        - 모든 운세는 자연스러운 한국어 존댓말로 작성해줘.
+        - 띠 12개와 별자리 12개를 빠짐없이 생성해줘.
+        - 최상위 JSON 구조는 반드시 객체여야 해.
+        - fortunes 배열 안에 24개의 운세 객체를 넣어줘.
+        - JSON 이외의 설명은 포함하지 마.
+
+        [JSON 응답 형식]
+
+        {
             "fortunes": [
                 {
-                "category": "CHINESE",
-                "targetName": "쥐띠",
-                "loveFortune": "좋은 인연이 가까이에 있을 수 있어요.",
-                "moneyFortune": "지출을 조금만 신중하게 해보세요.",
-                "studyFortune": "집중력이 높아지는 하루예요.",
-                "luckyTip": {
-                    "item": "초록색 소품",
-                    "numbers": [3, 7],
-                    "place": "도서관"
+                    "category": "CHINESE",
+                    "targetName": "쥐띠",
+                    "ranking": null,
+                    "overallFortune": null,
+                    "loveFortune": "연애운 내용",
+                    "moneyFortune": "금전운 내용",
+                    "studyFortune": "학업운 내용",
+                    "luckyTip": {
+                        "item": "초록색 소품",
+                        "numbers": [3, 7],
+                        "place": "도서관"
+                    },
+                    "dailyMessage": "오늘의 한마디"
                 },
-                "dailyMessage": "작은 도전이 큰 행운으로 이어질 수 있어요."
+                {
+                    "category": "STAR",
+                    "targetName": "천칭자리",
+                    "ranking": 1,
+                    "overallFortune": "종합 운세 내용",
+                    "loveFortune": null,
+                    "moneyFortune": null,
+                    "studyFortune": null,
+                    "luckyTip": null,
+                    "dailyMessage": null
                 }
             ]
-            }
-            """.formatted(today);
+        }
+        """.formatted(today);
 
         try {
             // Gemini API 요청 바디 구성
@@ -131,17 +158,30 @@ private RestTemplate createRestTemplate() {
                         Fortune fortune = Fortune.builder()
                             .category(item.getCategory())
                             .targetName(item.getTargetName())
+                            .ranking(item.getRanking())
+                            .overallFortune(item.getOverallFortune())
                             .loveFortune(item.getLoveFortune())
                             .moneyFortune(item.getMoneyFortune())
                             .studyFortune(item.getStudyFortune())
-                            .luckyItem(item.getLuckyTip().getItem())
-                            .luckyNumbers(
-                                    item.getLuckyTip().getNumbers()
-                                            .stream()
-                                            .map(String::valueOf)
-                                            .collect(Collectors.joining(","))
+                            .luckyItem(
+                                    item.getLuckyTip() != null
+                                            ? item.getLuckyTip().getItem()
+                                            : null
                             )
-                            .luckyPlace(item.getLuckyTip().getPlace())
+                            .luckyNumbers(
+                                    item.getLuckyTip() != null
+                                            && item.getLuckyTip().getNumbers() != null
+                                            ? item.getLuckyTip().getNumbers()
+                                                .stream()
+                                                .map(String::valueOf)
+                                                .collect(Collectors.joining(","))
+                                            : null
+                            )
+                            .luckyPlace(
+                                    item.getLuckyTip() != null
+                                            ? item.getLuckyTip().getPlace()
+                                            : null
+                            )
                             .dailyMessage(item.getDailyMessage())
                             .fortuneDate(today)
                             .build();

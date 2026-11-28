@@ -19,4 +19,8 @@ public interface FortuneRepository extends JpaRepository<Fortune, Long> {
             String targetName,
             LocalDate fortuneDate
     );
+    List<Fortune> findByCategoryAndFortuneDateOrderByRankingAsc(
+        String category,
+        LocalDate fortuneDate
+);
 }

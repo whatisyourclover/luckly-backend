@@ -2,11 +2,15 @@ package com.clover.backend.domain.fortune.controller;
 
 import com.clover.backend.domain.fortune.dto.FortuneRequestDto;
 import com.clover.backend.domain.fortune.dto.FortuneResponseDto;
+import com.clover.backend.domain.fortune.dto.StarFortuneRequestDto;
+import com.clover.backend.domain.fortune.dto.StarFortuneResponseDto;
 import com.clover.backend.domain.fortune.service.FortuneService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/fortune")
@@ -27,4 +31,14 @@ public class FortuneController {
 
         return ResponseEntity.ok(response);
     }
+    @PostMapping("/star")
+public ResponseEntity<List<StarFortuneResponseDto>> getStarFortunes(
+        @RequestBody StarFortuneRequestDto request
+) {
+    return ResponseEntity.ok(
+            fortuneService.getStarFortunes(
+                    request.getFortuneDate()
+            )
+    );
+}
 }

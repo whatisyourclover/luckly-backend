@@ -35,4 +35,8 @@ public class Fortune {
     private String dailyMessage;
 
     private LocalDate fortuneDate;
+    private Integer ranking;
+
+    @Column(columnDefinition = "TEXT")
+    private String overallFortune;
 }

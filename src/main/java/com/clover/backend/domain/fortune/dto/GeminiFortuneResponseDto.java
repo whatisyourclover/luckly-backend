@@ -17,6 +17,8 @@ public class GeminiFortuneResponseDto {
 
         private String category;
         private String targetName;
+        private Integer ranking;
+        private String overallFortune;
         private String loveFortune;
         private String moneyFortune;
         private String studyFortune;

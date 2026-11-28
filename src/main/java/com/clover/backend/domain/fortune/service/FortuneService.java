@@ -1,6 +1,7 @@
 package com.clover.backend.domain.fortune.service;
 
 import com.clover.backend.domain.fortune.dto.FortuneResponseDto;
+import com.clover.backend.domain.fortune.dto.StarFortuneResponseDto;
 import com.clover.backend.domain.fortune.entity.Fortune;
 import com.clover.backend.domain.fortune.repository.FortuneRepository;
 
@@ -12,6 +13,8 @@ import org.springframework.http.HttpStatus;
 
 import java.time.LocalDate;
 import java.util.Set;
+import java.util.List;
+import com.clover.backend.domain.fortune.dto.StarFortuneResponseDto;
 
 @Service
 @RequiredArgsConstructor
@@ -48,4 +51,32 @@ public class FortuneService {
 
         return new FortuneResponseDto(fortune);
     }
+    public List<StarFortuneResponseDto> getStarFortunes(
+        LocalDate fortuneDate
+) {
+    if (fortuneDate == null ||
+            fortuneDate.isAfter(LocalDate.now())) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "잘못된 조회 날짜입니다."
+        );
+    }
+
+    List<Fortune> fortunes = fortuneRepository
+            .findByCategoryAndFortuneDateOrderByRankingAsc(
+                    "STAR", fortuneDate
+            );
+
+    if (fortunes.isEmpty()) {
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "해당 날짜의 별자리 운세가 존재하지 않습니다."
+        );
+    }
+
+    return fortunes.stream()
+            .map(StarFortuneResponseDto::new)
+            .toList();
+}
 }
