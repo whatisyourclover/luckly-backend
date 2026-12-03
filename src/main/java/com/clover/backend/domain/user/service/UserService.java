@@ -15,7 +15,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    // 마이페이지 조회
+    // 1. 마이페이지 조회
     @Transactional(readOnly = true)
     public UserResponse getMyPage(Long userId) {
 
@@ -29,7 +29,7 @@ public class UserService {
         return UserResponse.from(user);
     }
 
-    // 마이페이지 수정
+    // 2. 마이페이지 수정
     @Transactional
     public UserResponse updateMyPage(
             Long userId,
@@ -42,7 +42,7 @@ public class UserService {
                         )
                 );
 
-        // 이메일 중복 확인은 변경 요청이 있을 때만 수행
+        // 이메일 변경
         if (request.email() != null
                 && !request.email().equals(user.getEmail())) {
 
@@ -55,7 +55,7 @@ public class UserService {
             user.updateEmail(request.email());
         }
 
-        // 닉네임 수정
+        // 닉네임 변경
         if (request.nickname() != null) {
             user.updateNickname(request.nickname());
         }
@@ -63,5 +63,19 @@ public class UserService {
         userRepository.flush();
 
         return UserResponse.from(user);
+    }
+
+    // 3. 회원 탈퇴
+    @Transactional
+    public void deleteMyAccount(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "사용자를 찾을 수 없습니다."
+                        )
+                );
+
+        userRepository.delete(user);
     }
 }
