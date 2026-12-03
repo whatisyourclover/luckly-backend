@@ -48,6 +48,12 @@ public class User {
         this.updatedAt = LocalDateTime.now();
     }
 
+    // 이메일 수정
+    public void updateEmail(String email) {
+        this.email = email;
+    }
+
+    // 닉네임 수정
     public void updateNickname(String nickname) {
         this.nickname = nickname;
     }
